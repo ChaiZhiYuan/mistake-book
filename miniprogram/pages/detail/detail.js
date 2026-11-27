@@ -5,8 +5,11 @@ Page({
     studentId: "",
     studentName: "",
     inputContent: "",
-    tempImage: "", // 用来存放临时图片路径
-    mistakesList: [] // 错题列表
+    tempImage: "",
+    mistakesList: [],
+    // 预设的标签
+    availableTags: ["数学", "物理", "英语", "函数", "受力分析", "粗心"],
+    selectedTags: [] // 当前选中的标签
   },
 
   onLoad(options) {
@@ -17,7 +20,6 @@ Page({
     this.loadMistakes();
   },
 
-  // 监听文本输入
   onContentInput(e) {
     this.setData({ inputContent: e.detail.value });
   },
@@ -36,11 +38,25 @@ Page({
     })
   },
 
-  // 添加错题（核心逻辑，会先判断有没有图片）
+  // 点击切换标签选中状态
+  toggleTag(e) {
+    const tag = e.currentTarget.dataset.tag;
+    let tags = this.data.selectedTags;
+    
+    if (tags.includes(tag)) {
+      tags = tags.filter(t => t !== tag); // 取消选中
+    } else {
+      tags.push(tag); // 选中
+    }
+    this.setData({ selectedTags: tags });
+  },
+
+  // 添加错题
   addMistake() {
     const content = this.data.inputContent;
     const studentId = this.data.studentId;
     const tempImage = this.data.tempImage;
+    const tags = this.data.selectedTags;
 
     if (!content && !tempImage) {
       wx.showToast({ title: '请输入内容或选择图片', icon: 'none' });
@@ -50,53 +66,53 @@ Page({
     wx.showLoading({ title: '保存中...' });
 
     if (tempImage) {
-      // 有图片，先上传图片到云存储
       wx.cloud.uploadFile({
         cloudPath: `mistakes/${studentId}_${Date.now()}.jpg`,
         filePath: tempImage,
       }).then(uploadRes => {
-        // 图片上传成功，把 fileID 和文字一起存入数据库
-        this.saveToDB(content, uploadRes.fileID, studentId);
+        this.saveToDB(content, uploadRes.fileID, studentId, tags);
       }).catch(err => {
         wx.hideLoading();
-        console.error("图片上传失败", err);
+        wx.showToast({ title: '图片上传失败', icon: 'none' });
+        console.error(err);
       })
     } else {
-      // 没有图片，直接存文字
-      this.saveToDB(content, "", studentId);
+      this.saveToDB(content, "", studentId, tags);
     }
   },
 
-  // 实际写入数据库的函数
-  saveToDB(content, fileID, studentId) {
+  saveToDB(content, fileID, studentId, tags) {
     db.collection('mistakes').add({
       data: {
         studentId: studentId,
         content: content,
-        imageUrl: fileID, // 图片的云存储ID
+        imageUrl: fileID,
+        tags: tags, // 存入标签数组
         status: 0,
         createTime: db.serverDate()
       }
     }).then(res => {
       wx.hideLoading();
-      wx.showToast({ title: '添加成功' });
-      this.setData({ inputContent: '', tempImage: '' });
+      wx.showToast({ title: '添加成功', icon: 'success' }); // 这里就有反馈了！
+      this.setData({ inputContent: '', tempImage: '', selectedTags: [] }); // 清空
       this.loadMistakes();
+    }).catch(err => {
+      wx.hideLoading();
+      wx.showToast({ title: '数据库保存失败', icon: 'none' });
+      console.error(err);
     })
   },
 
-  // 查询当前学生的错题
   loadMistakes() {
     db.collection('mistakes').where({
       studentId: this.data.studentId
-    }).get().then(res => {
+    }).orderBy('createTime', 'desc').get().then(res => {
       this.setData({
         mistakesList: res.data
       })
     })
   },
 
-  // 切换掌握状态
   toggleStatus(e) {
     const id = e.currentTarget.dataset.id;
     const currentStatus = e.currentTarget.dataset.status;
@@ -110,7 +126,6 @@ Page({
     })
   },
 
-  // 删除错题
   deleteMistake(e) {
     const id = e.currentTarget.dataset.id;
     wx.showModal({
@@ -125,5 +140,60 @@ Page({
         }
       }
     })
-  }
+  },
+
+    // 调用云函数提取标签
+    aiExtractTags() {
+      const content = this.data.inputContent;
+      
+      if (!content) {
+        wx.showToast({ title: '请先输入错题内容', icon: 'none' });
+        return;
+      }
+  
+      // 给用户一个加载提示，告诉它 AI 正在思考
+      wx.showLoading({ title: 'AI 正在分析...', mask: true });
+  
+      // 调用刚才写好的云函数
+      wx.cloud.callFunction({
+        name: 'getTags',
+        data: {
+          text: content,
+          availableTags: this.data.availableTags // 👈 新增：把标签库传给 AI
+        }
+      }).then(res => {
+        wx.hideLoading();
+        
+        // 如果云函数返回了错误（比如没网、Key不对）
+        if (res.result.error) {
+          wx.showToast({ title: 'AI分析失败', icon: 'error' });
+          console.error(res.result.error);
+          return;
+        }
+  
+        const aiTags = res.result.tags; // 拿到 AI 给的标签数组
+        
+        if (aiTags.length === 0) {
+          wx.showToast({ title: 'AI没有识别出标签', icon: 'none' });
+          return;
+        }
+  
+        // 把 AI 的标签合并到我们前端选中的标签里
+        let currentTags = this.data.selectedTags;
+        aiTags.forEach(tag => {
+          if (!currentTags.includes(tag)) {
+            currentTags.push(tag);
+          }
+        });
+  
+        // 更新到页面
+        this.setData({ selectedTags: currentTags });
+        wx.showToast({ title: 'AI提取成功', icon: 'success' });
+        
+      }).catch(err => {
+        wx.hideLoading();
+        wx.showToast({ title: '云函数调用失败', icon: 'none' });
+        console.error(err);
+      })
+    },
 })

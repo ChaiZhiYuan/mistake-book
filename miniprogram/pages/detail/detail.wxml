@@ -1,32 +1,50 @@
 <view class="container">
   <text class="title">{{studentName}}的错题本</text>
 
-  <!-- 【输入区域】包含选图按钮、图片预览、文本输入框和添加按钮 -->
   <view class="input-area">
-    <!-- 1. 拍照/选图按钮 -->
-    <button type="default" bindtap="chooseImage" class="img-btn">📷 拍照/选择错题图片</button>
+    <!-- 拍照按钮 -->
+    <t-button theme="light" size="medium" bindtap="chooseImage" block>📷 拍照/选择错题图片</t-button>
     
-    <!-- 2. 图片预览：如果选择了图片，就会在这里显示出来 -->
-    <image wx:if="{{tempImage}}" src="{{tempImage}}" mode="widthFix" style="width: 100%; margin-bottom: 20rpx; border-radius: 8rpx;"></image>
+    <!-- 图片预览 -->
+    <image wx:if="{{tempImage}}" src="{{tempImage}}" mode="widthFix" style="width: 100%; margin-bottom: 20rpx;"></image>
 
-    <!-- 3. 文本输入框 -->
+    <!-- 文本输入框 -->
     <textarea placeholder="输入错题内容..." bindinput="onContentInput" value="{{inputContent}}" class="textarea"></textarea>
     
-    <!-- 4. 添加错题按钮 -->
-    <button type="primary" bindtap="addMistake">添加错题</button>
+     <!-- AI 提取按钮 -->
+     <t-button theme="light" size="medium" bindtap="aiExtractTags" block style="margin-bottom: 10rpx;">✨ AI 自动提取标签</t-button>
+     
+    <!-- 标签选择区 -->
+    <view class="tag-area">
+      <view 
+        wx:for="{{availableTags}}" 
+        wx:key="*this" 
+        class="tag-item {{selectedTags.indexOf(item) > -1 ? 'tag-active' : ''}}"
+        bindtap="toggleTag" 
+        data-tag="{{item}}"
+      >
+        {{item}}
+      </view>
+    </view>
+
+    <!-- 添加按钮 -->
+    <t-button theme="primary" size="medium" bindtap="addMistake" block>添加错题</t-button>
   </view>
 
-  <!-- 【错题列表区域】显示已经添加的错题 -->
+  <!-- 错题列表 -->
   <view class="mistake-list">
     <view class="card" wx:for="{{mistakesList}}" wx:key="_id">
-      <!-- 如果这道题有图片，就显示出来 -->
       <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="widthFix" style="width: 100%; border-radius: 8rpx; margin-bottom: 10rpx;"></image>
       
-      <!-- 显示错题文字内容 -->
       <text class="content">{{item.content}}</text>
       
-      <!-- 显示并点击切换掌握状态 -->
-      <text class="status" bindtap="toggleStatus" data-id="{{item._id}}" data-status="{{item.status}}">
+      <!-- 列表里的标签展示 -->
+      <view class="card-tags" wx:if="{{item.tags && item.tags.length > 0}}">
+        <text wx:for="{{item.tags}}" wx:key="*this" class="mini-tag">{{item}}</text>
+      </view>
+      
+      <!-- 状态切换 -->
+      <text class="status-text {{item.status === 0 ? 'text-red' : 'text-green'}}" bindtap="toggleStatus" data-id="{{item._id}}" data-status="{{item.status}}">
         状态：{{item.status === 0 ? '未掌握' : '已掌握'}}
       </text>
       
