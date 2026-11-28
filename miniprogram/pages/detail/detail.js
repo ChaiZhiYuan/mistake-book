@@ -8,7 +8,7 @@ Page({
     tempImage: "",
     mistakesList: [], // 原始数据
     displayList: [],  // 筛选后展示的数据
-    availableTags: ["数学", "物理", "英语", "函数", "受力分析", "粗心"],
+    availableTags: ["数学", "物理", "英语", "二次函数", "顶点", "最值", "对称轴", "受力分析", "粗心"],
     selectedTags: [],
     
     // 筛选状态

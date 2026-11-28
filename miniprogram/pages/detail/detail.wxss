@@ -165,7 +165,7 @@
 .analysis-text {
   font-size: 30rpx;
   color: #333;
-  line-height: 1.6;
+  line-height: 1.8;
   white-space: pre-wrap; /* 让 AI 返回的换行生效 */
 }
 .empty-analysis {
