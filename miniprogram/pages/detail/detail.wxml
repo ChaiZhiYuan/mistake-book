@@ -1,19 +1,21 @@
 <view class="container">
+  <!-- 顶部标题 -->
   <text class="title">{{studentName}}的错题本</text>
 
+  <!-- ================= 录入区域 ================= -->
   <view class="input-area">
     <!-- 拍照按钮 -->
     <t-button theme="light" size="medium" bindtap="chooseImage" block>📷 拍照/选择错题图片</t-button>
     
     <!-- 图片预览 -->
-    <image wx:if="{{tempImage}}" src="{{tempImage}}" mode="widthFix" style="width: 100%; margin-bottom: 20rpx;"></image>
+    <image wx:if="{{tempImage}}" src="{{tempImage}}" mode="widthFix" style="width: 100%; margin-bottom: 20rpx; border-radius: 12rpx;"></image>
 
     <!-- 文本输入框 -->
     <textarea placeholder="输入错题内容..." bindinput="onContentInput" value="{{inputContent}}" class="textarea"></textarea>
     
-     <!-- AI 提取按钮 -->
-     <t-button theme="light" size="medium" bindtap="aiExtractTags" block style="margin-bottom: 10rpx;">✨ AI 自动提取标签</t-button>
-     
+    <!-- AI 提取标签按钮 -->
+    <t-button theme="light" size="medium" bindtap="aiExtractTags" block>✨ AI 自动提取标签</t-button>
+
     <!-- 标签选择区 -->
     <view class="tag-area">
       <view 
@@ -27,29 +29,68 @@
       </view>
     </view>
 
-    <!-- 添加按钮 -->
+    <!-- 添加错题按钮 -->
     <t-button theme="primary" size="medium" bindtap="addMistake" block>添加错题</t-button>
   </view>
 
-  <!-- 错题列表 -->
+  <!-- ================= 筛选区域 ================= -->
+  <view class="filter-bar">
+    <text class="filter-btn {{currentFilter === 'all' ? 'active' : ''}}" bindtap="changeFilter" data-filter="all">全部</text>
+    <text class="filter-btn {{currentFilter === 'unmastered' ? 'active' : ''}}" bindtap="changeFilter" data-filter="unmastered">未掌握</text>
+    <text class="filter-btn {{currentFilter === 'mastered' ? 'active' : ''}}" bindtap="changeFilter" data-filter="mastered">已掌握</text>
+  </view>
+
+  <!-- ================= 错题列表区域 ================= -->
   <view class="mistake-list">
-    <view class="card" wx:for="{{mistakesList}}" wx:key="_id">
-      <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="widthFix" style="width: 100%; border-radius: 8rpx; margin-bottom: 10rpx;"></image>
+    <!-- 注意这里循环的是 displayList（筛选后的数据） -->
+    <view class="card" wx:for="{{displayList}}" wx:key="_id">
       
+      <!-- 图片展示 -->
+      <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="widthFix" style="width: 100%; border-radius: 12rpx; margin-bottom: 10rpx;"></image>
+      
+      <!-- 题目内容 -->
       <text class="content">{{item.content}}</text>
       
-      <!-- 列表里的标签展示 -->
+      <!-- 标签展示 -->
       <view class="card-tags" wx:if="{{item.tags && item.tags.length > 0}}">
         <text wx:for="{{item.tags}}" wx:key="*this" class="mini-tag">{{item}}</text>
       </view>
       
       <!-- 状态切换 -->
-      <text class="status-text {{item.status === 0 ? 'text-red' : 'text-green'}}" bindtap="toggleStatus" data-id="{{item._id}}" data-status="{{item.status}}">
-        状态：{{item.status === 0 ? '未掌握' : '已掌握'}}
+      <text class="status-text {{item.status == 0 ? 'text-red' : 'text-green'}}" bindtap="toggleStatus" data-id="{{item._id}}" data-status="{{item.status}}">
+        状态：{{item.status == 0 ? '未掌握' : '已掌握'}}
       </text>
       
-      <!-- 删除按钮 -->
-      <text class="delete-btn" bindtap="deleteMistake" data-id="{{item._id}}">删除</text>
+      <!-- 操作按钮区 -->
+      <view class="action-btns">
+        <text class="analysis-btn" bindtap="showAnalysis" data-id="{{item._id}}" data-content="{{item.content}}" data-analysis="{{item.analysis}}">💡 查看解析</text>
+        <text class="delete-btn" bindtap="deleteMistake" data-id="{{item._id}}">删除</text>
+      </view>
     </view>
   </view>
 </view>
+
+<!-- ================= AI 解析弹出层 ================= -->
+<t-popup visible="{{showPopup}}" bind:visible-change="onPopupVisibleChange" placement="bottom">
+  <view class="popup-content">
+    <view class="popup-header">
+      <text class="popup-title">题目解析</text>
+      <text class="close-btn" bindtap="closePopup">✕</text>
+    </view>
+    
+    <scroll-view scroll-y class="popup-scroll">
+      <!-- 如果有解析，展示解析 -->
+      <block wx:if="{{currentAnalysis}}">
+        <text class="analysis-text">{{currentAnalysis}}</text>
+      </block>
+      
+      <!-- 如果没解析，展示生成按钮 -->
+      <view wx:else class="empty-analysis">
+        <text>这道题还没有解析哦～</text>
+        <t-button theme="primary" bindtap="generateAnalysis" loading="{{isGenerating}}">
+          {{isGenerating ? 'AI 正在思考中...' : '✨ 让 AI 生成解析'}}
+        </t-button>
+      </view>
+    </scroll-view>
+  </view>
+</t-popup>

@@ -54,3 +54,18 @@
   text-align: right;
   margin-top: 10rpx;
 }
+
+.stats {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 10rpx;
+  padding-top: 10rpx;
+  border-top: 1rpx solid #eee;
+}
+.stat-item {
+  font-size: 24rpx;
+  color: #666;
+}
+.text-red {
+  color: #e34d59;
+}
