@@ -177,3 +177,84 @@
   gap: 30rpx;
   color: #888;
 }
+
+.custom-tag-area {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 10rpx;
+}
+.custom-tag-input {
+  flex: 1;
+  height: 60rpx;
+  background: #f5f5f5;
+  padding: 0 20rpx;
+  border-radius: 30rpx;
+  font-size: 26rpx;
+  color: #333;
+}
+.custom-tag-btn {
+  font-size: 26rpx;
+  color: #0052d9;
+  font-weight: bold;
+  padding: 10rpx 20rpx;
+}
+
+/* 标签筛选栏样式 */
+.tag-filter-bar {
+  white-space: nowrap;
+  width: 100%;
+  margin-bottom: 24rpx;
+  padding-bottom: 10rpx;
+}
+.tag-filter-btn {
+  display: inline-block;
+  padding: 8rpx 24rpx;
+  background: #f0f0f0;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+  color: #666;
+  margin-right: 16rpx;
+}
+.tag-filter-btn.active {
+  background: #e6f0ff;
+  color: #0052d9;
+  font-weight: bold;
+  border: 1rpx solid #0052d9;
+}
+
+/* 在原有的筛选样式下面追加 */
+.subject-bar {
+  margin-bottom: 10rpx;
+}
+.subject-btn {
+  background: #fff4e6; 
+  color: #d46b08;
+}
+.subject-btn.active {
+  background: #d46b08;
+  color: #fff;
+  border: 1rpx solid #d46b08;
+}
+
+.selected-tags-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+.selected-tag {
+  background: #e6f0ff;
+  color: #0052d9;
+  font-size: 26rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.close-icon {
+  color: #8fa5d9;
+  font-size: 24rpx;
+  padding: 0 4rpx;
+}

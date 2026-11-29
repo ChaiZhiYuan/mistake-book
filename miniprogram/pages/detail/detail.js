@@ -1,4 +1,6 @@
+// 1. 初始化数据库和固定学科库
 const db = wx.cloud.database()
+const SUBJECTS = ["数学", "物理", "英语", "语文", "化学", "生物"];
 
 Page({
   data: {
@@ -6,13 +8,22 @@ Page({
     studentName: "",
     inputContent: "",
     tempImage: "",
-    mistakesList: [], // 原始数据
-    displayList: [],  // 筛选后展示的数据
-    availableTags: ["数学", "物理", "英语", "二次函数", "顶点", "最值", "对称轴", "受力分析", "粗心"],
+    customTagInput: "",
+    
+    // 列表数据
+    mistakesList: [], 
+    displayList: [],  
+    
+    // 标签库
+    historyTags: [],
     selectedTags: [],
     
     // 筛选状态
     currentFilter: "all", 
+    currentTagFilter: "all",
+    currentSubjectFilter: "all", 
+    usedTags: [],
+    usedSubjects: [],
     
     // AI 解析弹窗状态
     showPopup: false,
@@ -27,6 +38,11 @@ Page({
       studentId: options.id,
       studentName: options.name
     });
+    
+    // 从本地缓存读取历史沉淀下来的标签库，如果没有就是空数组
+    const historyTags = wx.getStorageSync('historyTags') || [];
+    this.setData({ historyTags });
+    
     this.loadMistakes();
   },
 
@@ -45,6 +61,7 @@ Page({
     })
   },
 
+  // ===== 标签相关 =====
   toggleTag(e) {
     const tag = e.currentTarget.dataset.tag;
     let tags = this.data.selectedTags;
@@ -56,7 +73,48 @@ Page({
     this.setData({ selectedTags: tags });
   },
 
-  // AI 提取标签
+  onCustomTagInput(e) {
+    this.setData({ customTagInput: e.detail.value });
+  },
+
+  addCustomTag() {
+    const newTag = this.data.customTagInput.trim();
+    if (!newTag) return;
+
+    // 加上 || [] 防御，就算没取到值也是空数组
+    let selected = [...(this.data.selectedTags || [])];
+    let history = [...(this.data.historyTags || [])];
+
+    // 1. 默认选中
+    if (!selected.includes(newTag)) {
+      selected.push(newTag);
+    }
+    // 2. 存入历史缓存池
+    if (!history.includes(newTag)) {
+      history.push(newTag);
+      // 限制池子大小
+      if (history.length > 100) history.shift();
+      // 存入微信本地缓存
+      wx.setStorageSync('historyTags', history);
+    }
+
+    this.setData({
+      selectedTags: selected,
+      historyTags: history,
+      customTagInput: "" // 清空自定义输入框
+    });
+    
+    wx.showToast({ title: '已添加并选中', icon: 'none' });
+  },
+
+    // 删除已选标签
+    removeTag(e) {
+      const tag = e.currentTarget.dataset.tag;
+      let tags = this.data.selectedTags.filter(t => t !== tag);
+      this.setData({ selectedTags: tags });
+    },
+
+  // ===== AI 提取标签 =====
   aiExtractTags() {
     const content = this.data.inputContent;
     if (!content) {
@@ -64,9 +122,14 @@ Page({
       return;
     }
     wx.showLoading({ title: 'AI 正在分析...', mask: true });
+    
     wx.cloud.callFunction({
       name: 'getTags',
-      data: { text: content, availableTags: this.data.availableTags }
+      data: { 
+        text: content, 
+        // 👈 核心：把你自己积累的历史标签全部传给 AI！
+        availableTags: this.data.historyTags 
+      }
     }).then(res => {
       wx.hideLoading();
       if (res.result.error) {
@@ -74,12 +137,30 @@ Page({
         return;
       }
       const aiTags = res.result.tags;
-      let currentTags = this.data.selectedTags;
+      
+      if (aiTags.length === 0) {
+        wx.showToast({ title: 'AI没有识别出有效标签', icon: 'none' });
+        return;
+      }
+
+      let currentTags = [...this.data.selectedTags];
+      let history = [...this.data.historyTags];
+      
+      // 把 AI 提取的标签合并进来，并同步存入历史池子
       aiTags.forEach(tag => {
         if (!currentTags.includes(tag)) currentTags.push(tag);
+        if (!history.includes(tag)) {
+           history.push(tag);
+           wx.setStorageSync('historyTags', history);
+        }
       });
-      this.setData({ selectedTags: currentTags });
+
+      this.setData({ 
+        selectedTags: currentTags,
+        historyTags: history 
+      });
       wx.showToast({ title: 'AI提取成功', icon: 'success' });
+      
     }).catch(err => {
       wx.hideLoading();
       wx.showToast({ title: '云函数调用失败', icon: 'none' });
@@ -87,7 +168,7 @@ Page({
     })
   },
 
-  // 添加错题
+  // ===== 添加错题 =====
   addMistake() {
     const content = this.data.inputContent;
     const studentId = this.data.studentId;
@@ -136,39 +217,62 @@ Page({
     })
   },
 
-  // 查询错题
+  // ===== 数据加载与筛选 =====
   loadMistakes() {
     db.collection('mistakes').where({
       studentId: this.data.studentId
     }).orderBy('createTime', 'desc').get().then(res => {
+      const mistakes = res.data;
+      let allSubjects = new Set();
+      let allKnowledgeTags = new Set();
+
+      mistakes.forEach(m => {
+        if (m.tags && m.tags.length > 0) {
+          m.tags.forEach(t => {
+            if (SUBJECTS.includes(t)) {
+              allSubjects.add(t);
+            } else {
+              allKnowledgeTags.add(t);
+            }
+          });
+        }
+      });
+
       this.setData({
-        mistakesList: res.data
+        mistakesList: mistakes,
+        usedSubjects: Array.from(allSubjects),
+        usedTags: Array.from(allKnowledgeTags)
       }, () => {
-        // 数据查回来之后，立刻执行筛选逻辑
         this.filterData(); 
       })
     })
   },
 
-  // 筛选按钮点击事件 (之前缺失的函数在这里！)
   changeFilter(e) {
-    const filter = e.currentTarget.dataset.filter;
-    this.setData({ currentFilter: filter }, () => {
-      this.filterData();
-    });
+    this.setData({ currentFilter: e.currentTarget.dataset.filter }, () => this.filterData());
   },
 
-  // 核心筛选逻辑
+  changeTagFilter(e) {
+    this.setData({ currentTagFilter: e.currentTarget.dataset.tag }, () => this.filterData());
+  },
+
+  changeSubjectFilter(e) {
+    this.setData({ 
+      currentSubjectFilter: e.currentTarget.dataset.subject,
+      currentTagFilter: "all" 
+    }, () => this.filterData());
+  },
+
   filterData() {
     let list = this.data.mistakesList;
-    const filter = this.data.currentFilter;
+    const statusFilter = this.data.currentFilter;
+    const subjectFilter = this.data.currentSubjectFilter;
+    const tagFilter = this.data.currentTagFilter;
 
-    if (filter === 'unmastered') {
-      list = list.filter(m => m.status == 0); 
-    } else if (filter === 'mastered') {
-      list = list.filter(m => m.status == 1); 
-    }
-    // 如果是 'all' 就不过滤，直接显示全部
+    if (statusFilter === 'unmastered') list = list.filter(m => m.status == 0); 
+    if (statusFilter === 'mastered') list = list.filter(m => m.status == 1); 
+    if (subjectFilter !== 'all') list = list.filter(m => m.tags && m.tags.includes(subjectFilter));
+    if (tagFilter !== 'all') list = list.filter(m => m.tags && m.tags.includes(tagFilter));
 
     this.setData({ displayList: list }); 
   },
@@ -182,7 +286,7 @@ Page({
       data: { status: newStatus }
     }).then(res => {
       wx.showToast({ title: '状态已更新', icon: 'none' });
-      this.loadMistakes(); // 刷新列表
+      this.loadMistakes();
     })
   },
 
@@ -202,7 +306,7 @@ Page({
     })
   },
 
-  // ====== AI 解析相关 ======
+  // ===== AI 解析相关 =====
   showAnalysis(e) {
     const { id, content, analysis } = e.currentTarget.dataset;
     this.setData({
@@ -255,7 +359,6 @@ Page({
       wx.hideLoading();
       this.setData({ isGenerating: false });
       wx.showToast({ title: '云函数错误', icon: 'none' });
-      console.error(err);
     })
   }
 })

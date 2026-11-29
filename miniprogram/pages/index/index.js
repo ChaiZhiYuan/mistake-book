@@ -76,5 +76,56 @@ Page({
     wx.navigateTo({
       url: `/pages/detail/detail?id=${studentId}&name=${studentName}`
     })
-  }
+  },
+
+    // 删除学生
+    deleteStudent(e) {
+      const id = e.currentTarget.dataset.id;
+      const name = e.currentTarget.dataset.name;
+      wx.showModal({
+        title: '确认删除',
+        content: `确定要删除学生【${name}】吗？此操作不可恢复！`,
+        confirmColor: '#e34d59',
+        success: (res) => {
+          if (res.confirm) {
+            wx.showLoading({ title: '删除中...' });
+            db.collection('students').doc(id).remove().then(() => {
+              wx.hideLoading();
+              wx.showToast({ title: '已删除' });
+              this.loadStudents();
+            }).catch(err => {
+              wx.hideLoading();
+              wx.showToast({ title: '删除失败', icon: 'none' });
+            })
+          }
+        }
+      })
+    },
+  
+    // 修改学生信息（主要是年级）
+    editStudent(e) {
+      const id = e.currentTarget.dataset.id;
+      const oldGrade = e.currentTarget.dataset.grade;
+      const name = e.currentTarget.dataset.name;
+      
+      // 微信自带的输入弹窗
+      wx.showModal({
+        title: `修改【${name}】的年级`,
+        editable: true, // 开启输入框
+        placeholderText: '请输入新年级，如：高三',
+        content: oldGrade,
+        success: (res) => {
+          if (res.confirm && res.content) {
+            wx.showLoading({ title: '更新中...' });
+            db.collection('students').doc(id).update({
+              data: { grade: res.content }
+            }).then(() => {
+              wx.hideLoading();
+              wx.showToast({ title: '修改成功' });
+              this.loadStudents();
+            })
+          }
+        }
+      })
+    },
 })

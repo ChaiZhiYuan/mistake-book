@@ -16,17 +16,18 @@
     <!-- AI 提取标签按钮 -->
     <t-button theme="light" size="medium" bindtap="aiExtractTags" block>✨ AI 自动提取标签</t-button>
 
-    <!-- 标签选择区 -->
-    <view class="tag-area">
-      <view 
-        wx:for="{{availableTags}}" 
-        wx:key="*this" 
-        class="tag-item {{selectedTags.indexOf(item) > -1 ? 'tag-active' : ''}}"
-        bindtap="toggleTag" 
-        data-tag="{{item}}"
-      >
+    <!-- 已选标签展示区（带删除小叉号） -->
+    <view class="selected-tags-area" wx:if="{{selectedTags.length > 0}}">
+      <view class="selected-tag" wx:for="{{selectedTags}}" wx:key="*this">
         {{item}}
+        <text class="close-icon" bindtap="removeTag" data-tag="{{item}}">✕</text>
       </view>
+    </view>
+
+    <!-- 纯自定义输入区（只保留这一个！） -->
+    <view class="custom-tag-area">
+      <input class="custom-tag-input" placeholder="输入知识点标签（如：数列、受力分析）" value="{{customTagInput}}" bindinput="onCustomTagInput" bindconfirm="addCustomTag" />
+      <text class="custom-tag-btn" bindtap="addCustomTag">添加</text>
     </view>
 
     <!-- 添加错题按钮 -->
@@ -40,9 +41,42 @@
     <text class="filter-btn {{currentFilter === 'mastered' ? 'active' : ''}}" bindtap="changeFilter" data-filter="mastered">已掌握</text>
   </view>
 
+  <!-- 学科大类筛选栏（固定显示所有大类） -->
+  <scroll-view scroll-x class="tag-filter-bar subject-bar">
+    <view 
+      class="tag-filter-btn subject-btn {{currentSubjectFilter === 'all' ? 'active' : ''}}" 
+      bindtap="changeSubjectFilter" 
+      data-subject="all"
+    >全部学科</view>
+    
+    <block wx:for="{{['数学', '物理', '化学', '英语', '语文', '生物']}}" wx:key="*this">
+      <view 
+        class="tag-filter-btn subject-btn {{currentSubjectFilter === item ? 'active' : ''}}" 
+        bindtap="changeSubjectFilter" 
+        data-subject="{{item}}"
+      >{{item}}</view>
+    </block>
+  </scroll-view>
+
+  <!-- 知识点细分筛选栏 -->
+  <scroll-view scroll-x class="tag-filter-bar" wx:if="{{usedTags.length > 0}}">
+    <view 
+      class="tag-filter-btn {{currentTagFilter === 'all' ? 'active' : ''}}" 
+      bindtap="changeTagFilter" 
+      data-tag="all"
+    >全部知识点</view>
+    
+    <view 
+      wx:for="{{usedTags}}" 
+      wx:key="*this"
+      class="tag-filter-btn {{currentTagFilter === item ? 'active' : ''}}" 
+      bindtap="changeTagFilter" 
+      data-tag="{{item}}"
+    >{{item}}</view>
+  </scroll-view>
+
   <!-- ================= 错题列表区域 ================= -->
   <view class="mistake-list">
-    <!-- 注意这里循环的是 displayList（筛选后的数据） -->
     <view class="card" wx:for="{{displayList}}" wx:key="_id">
       
       <!-- 图片展示 -->
