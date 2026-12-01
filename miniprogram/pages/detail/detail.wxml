@@ -2,21 +2,16 @@
   <!-- 顶部标题 -->
   <text class="title">{{studentName}}的错题本</text>
 
-  <!-- ================= 录入区域 ================= -->
-  <view class="input-area">
-    <!-- 拍照按钮 -->
+  <!-- ================= 录入区域（仅老师可见） ================= -->
+  <view class="input-area" wx:if="{{role === 'teacher'}}">
     <t-button theme="light" size="medium" bindtap="chooseImage" block>📷 拍照/选择错题图片</t-button>
     
-    <!-- 图片预览 -->
     <image wx:if="{{tempImage}}" src="{{tempImage}}" mode="widthFix" style="width: 100%; margin-bottom: 20rpx; border-radius: 12rpx;"></image>
 
-    <!-- 文本输入框 -->
     <textarea placeholder="输入错题内容..." bindinput="onContentInput" value="{{inputContent}}" class="textarea"></textarea>
     
-    <!-- AI 提取标签按钮 -->
     <t-button theme="light" size="medium" bindtap="aiExtractTags" block>✨ AI 自动提取标签</t-button>
 
-    <!-- 已选标签展示区（带删除小叉号） -->
     <view class="selected-tags-area" wx:if="{{selectedTags.length > 0}}">
       <view class="selected-tag" wx:for="{{selectedTags}}" wx:key="*this">
         {{item}}
@@ -24,13 +19,11 @@
       </view>
     </view>
 
-    <!-- 纯自定义输入区（只保留这一个！） -->
     <view class="custom-tag-area">
       <input class="custom-tag-input" placeholder="输入知识点标签（如：数列、受力分析）" value="{{customTagInput}}" bindinput="onCustomTagInput" bindconfirm="addCustomTag" />
       <text class="custom-tag-btn" bindtap="addCustomTag">添加</text>
     </view>
 
-    <!-- 添加错题按钮 -->
     <t-button theme="primary" size="medium" bindtap="addMistake" block>添加错题</t-button>
   </view>
 
@@ -41,7 +34,6 @@
     <text class="filter-btn {{currentFilter === 'mastered' ? 'active' : ''}}" bindtap="changeFilter" data-filter="mastered">已掌握</text>
   </view>
 
-  <!-- 学科大类筛选栏（固定显示所有大类） -->
   <scroll-view scroll-x class="tag-filter-bar subject-bar">
     <view 
       class="tag-filter-btn subject-btn {{currentSubjectFilter === 'all' ? 'active' : ''}}" 
@@ -58,7 +50,6 @@
     </block>
   </scroll-view>
 
-  <!-- 知识点细分筛选栏 -->
   <scroll-view scroll-x class="tag-filter-bar" wx:if="{{usedTags.length > 0}}">
     <view 
       class="tag-filter-btn {{currentTagFilter === 'all' ? 'active' : ''}}" 
@@ -75,30 +66,37 @@
     >{{item}}</view>
   </scroll-view>
 
+  <!-- ================= 生成复习卷卡片（仅老师可见，放列表上方） ================= -->
+  <view class="report-banner" wx:if="{{role === 'teacher'}}" bindtap="goToReport">
+    <view class="report-icon">📄</view>
+    <view class="report-text">
+      <text class="report-title">生成专属复习卷</text>
+      <text class="report-desc">包含所有未掌握错题及 AI 解析</text>
+    </view>
+    <view class="report-arrow">></view>
+  </view>
+
   <!-- ================= 错题列表区域 ================= -->
   <view class="mistake-list">
     <view class="card" wx:for="{{displayList}}" wx:key="_id">
       
-      <!-- 图片展示 -->
       <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="widthFix" style="width: 100%; border-radius: 12rpx; margin-bottom: 10rpx;"></image>
       
-      <!-- 题目内容 -->
       <text class="content">{{item.content}}</text>
       
-      <!-- 标签展示 -->
       <view class="card-tags" wx:if="{{item.tags && item.tags.length > 0}}">
         <text wx:for="{{item.tags}}" wx:key="*this" class="mini-tag">{{item}}</text>
       </view>
       
-      <!-- 状态切换 -->
-      <text class="status-text {{item.status == 0 ? 'text-red' : 'text-green'}}" bindtap="toggleStatus" data-id="{{item._id}}" data-status="{{item.status}}">
+      <text class="status-text {{item.status == 0 ? 'text-red' : 'text-green'}}" 
+            bindtap="{{role === 'teacher' ? 'toggleStatus' : ''}}" 
+            data-id="{{item._id}}" data-status="{{item.status}}">
         状态：{{item.status == 0 ? '未掌握' : '已掌握'}}
       </text>
       
-      <!-- 操作按钮区 -->
       <view class="action-btns">
         <text class="analysis-btn" bindtap="showAnalysis" data-id="{{item._id}}" data-content="{{item.content}}" data-analysis="{{item.analysis}}">💡 查看解析</text>
-        <text class="delete-btn" bindtap="deleteMistake" data-id="{{item._id}}">删除</text>
+        <text class="delete-btn" bindtap="deleteMistake" data-id="{{item._id}}" wx:if="{{role === 'teacher'}}">删除</text>
       </view>
     </view>
   </view>
@@ -113,12 +111,10 @@
     </view>
     
     <scroll-view scroll-y class="popup-scroll">
-      <!-- 如果有解析，展示解析 -->
       <block wx:if="{{currentAnalysis}}">
         <text class="analysis-text">{{currentAnalysis}}</text>
       </block>
       
-      <!-- 如果没解析，展示生成按钮 -->
       <view wx:else class="empty-analysis">
         <text>这道题还没有解析哦～</text>
         <t-button theme="primary" bindtap="generateAnalysis" loading="{{isGenerating}}">

@@ -6,6 +6,7 @@ Page({
   data: {
     studentId: "",
     studentName: "",
+    role: "teacher", // 默认是老师视角
     inputContent: "",
     tempImage: "",
     customTagInput: "",
@@ -36,7 +37,9 @@ Page({
   onLoad(options) {
     this.setData({
       studentId: options.id,
-      studentName: options.name
+      studentName: options.name,
+      // 核心修复：接收角色参数，没传就是老师
+      role: options.role || 'teacher' 
     });
     
     // 从本地缓存读取历史沉淀下来的标签库，如果没有就是空数组
@@ -44,6 +47,14 @@ Page({
     this.setData({ historyTags });
     
     this.loadMistakes();
+  },
+
+  // 分享给学生
+  onShareAppMessage() {
+    return {
+      title: `【${this.data.studentName}】的专属错题本，请查收`,
+      path: `/pages/detail/detail?id=${this.data.studentId}&name=${this.data.studentName}&role=student`
+    }
   },
 
   onContentInput(e) {
@@ -62,17 +73,6 @@ Page({
   },
 
   // ===== 标签相关 =====
-  toggleTag(e) {
-    const tag = e.currentTarget.dataset.tag;
-    let tags = this.data.selectedTags;
-    if (tags.includes(tag)) {
-      tags = tags.filter(t => t !== tag);
-    } else {
-      tags.push(tag);
-    }
-    this.setData({ selectedTags: tags });
-  },
-
   onCustomTagInput(e) {
     this.setData({ customTagInput: e.detail.value });
   },
@@ -81,38 +81,31 @@ Page({
     const newTag = this.data.customTagInput.trim();
     if (!newTag) return;
 
-    // 加上 || [] 防御，就算没取到值也是空数组
     let selected = [...(this.data.selectedTags || [])];
     let history = [...(this.data.historyTags || [])];
 
-    // 1. 默认选中
     if (!selected.includes(newTag)) {
       selected.push(newTag);
     }
-    // 2. 存入历史缓存池
     if (!history.includes(newTag)) {
       history.push(newTag);
-      // 限制池子大小
       if (history.length > 100) history.shift();
-      // 存入微信本地缓存
       wx.setStorageSync('historyTags', history);
     }
 
     this.setData({
       selectedTags: selected,
       historyTags: history,
-      customTagInput: "" // 清空自定义输入框
+      customTagInput: ""
     });
-    
     wx.showToast({ title: '已添加并选中', icon: 'none' });
   },
 
-    // 删除已选标签
-    removeTag(e) {
-      const tag = e.currentTarget.dataset.tag;
-      let tags = this.data.selectedTags.filter(t => t !== tag);
-      this.setData({ selectedTags: tags });
-    },
+  removeTag(e) {
+    const tag = e.currentTarget.dataset.tag;
+    let tags = this.data.selectedTags.filter(t => t !== tag);
+    this.setData({ selectedTags: tags });
+  },
 
   // ===== AI 提取标签 =====
   aiExtractTags() {
@@ -127,7 +120,6 @@ Page({
       name: 'getTags',
       data: { 
         text: content, 
-        // 👈 核心：把你自己积累的历史标签全部传给 AI！
         availableTags: this.data.historyTags 
       }
     }).then(res => {
@@ -146,7 +138,6 @@ Page({
       let currentTags = [...this.data.selectedTags];
       let history = [...this.data.historyTags];
       
-      // 把 AI 提取的标签合并进来，并同步存入历史池子
       aiTags.forEach(tag => {
         if (!currentTags.includes(tag)) currentTags.push(tag);
         if (!history.includes(tag)) {
@@ -278,6 +269,8 @@ Page({
   },
 
   toggleStatus(e) {
+    if (this.data.role !== 'teacher') return; // 学生不能点
+
     const id = e.currentTarget.dataset.id;
     const currentStatus = e.currentTarget.dataset.status;
     const newStatus = currentStatus == 0 ? 1 : 0;
@@ -360,5 +353,26 @@ Page({
       this.setData({ isGenerating: false });
       wx.showToast({ title: '云函数错误', icon: 'none' });
     })
-  }
+  },
+
+  // 跳转到复习卷页面
+  goToReport() {
+    const unmasteredQuestions = this.data.mistakesList.filter(m => m.status == 0);
+    
+    if (unmasteredQuestions.length === 0) {
+      wx.showToast({ title: '当前没有未掌握的错题哦', icon: 'none' });
+      return;
+    }
+
+    const app = getApp();
+    app.globalData.reportData = {
+      studentName: this.data.studentName,
+      questions: unmasteredQuestions,
+      date: new Date().toLocaleDateString()
+    };
+
+    wx.navigateTo({
+      url: '/pages/report/report'
+    });
+  },
 })

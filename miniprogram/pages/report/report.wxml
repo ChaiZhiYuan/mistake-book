@@ -1,0 +1,53 @@
+<view class="container">
+  <!-- 顶部操作栏：导出 Word -->
+  <view class="action-header">
+    <t-button theme="primary" size="small" bindtap="exportToWord">📥 导出 Word 文档</t-button>
+  </view>
+
+  <!-- 试卷头部 -->
+  <view class="paper-header">
+    <view class="paper-title">{{studentName}} 专属复习卷</view>
+    <view class="paper-date">生成日期：{{date}}</view>
+    <view class="paper-tips">本卷包含 {{total}} 道未掌握错题，请认真独立完成！</view>
+  </view>
+
+  <!-- ================= 第一部分：纯题目 ================= -->
+  <view class="question-item" wx:for="{{questions}}" wx:key="_id">
+    <!-- 题号 -->
+    <view class="q-index">第 {{index + 1}} 题</view>
+    
+    <!-- 文本内容：user-select 方便学生长按复制 -->
+    <view class="q-content" user-select>{{item.content}}</view>
+    
+    <!-- 图片展示 -->
+    <view class="q-image-box" wx:if="{{item.imageUrl}}">
+      <image src="{{item.imageUrl}}" mode="widthFix" class="q-img"></image>
+    </view>
+    
+    <view class="q-divider"></view>
+  </view>
+
+  <!-- 裁剪线 -->
+  <view style="height: 100rpx;"></view>
+  <view class="page-cut">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - -</view>
+  <view style="height: 100rpx;"></view>
+
+  <!-- ================= 第二部分：参考答案 ================= -->
+  <view class="paper-header">
+    <view class="paper-title">参考答案与解析</view>
+  </view>
+
+  <view class="question-item" wx:for="{{questions}}" wx:key="_id">
+    <view class="q-index">第 {{index + 1}} 题解析</view>
+    
+    <view class="q-analysis" wx:if="{{item.analysis}}">
+      <view user-select>{{item.analysis}}</view>
+    </view>
+    <view class="q-analysis" wx:else>
+      <view style="color: #999;">（老师暂未录入解析）</view>
+    </view>
+    <view class="q-divider"></view>
+  </view>
+
+  <view style="height: 100rpx;"></view>
+</view>

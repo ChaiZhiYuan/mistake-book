@@ -1,0 +1,122 @@
+.container {
+  padding: 40rpx;
+  background: #fff;
+}
+
+.action-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20rpx;
+  padding-top: 20rpx;
+}
+
+/* 试卷头部容器 */
+.paper-header {
+  text-align: center;
+  margin-bottom: 50rpx;
+  padding-bottom: 30rpx;
+  border-bottom: 4rpx double #333;
+  width: 100%;
+}
+
+/* 强制标题独占一行 */
+.paper-title {
+  display: block;
+  width: 100%;
+  font-size: 44rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+  text-align: center;
+}
+
+/* 强制日期独占一行 */
+.paper-date {
+  display: block;
+  width: 100%;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+  text-align: center;
+}
+
+/* 强制提示语独占一行 */
+.paper-tips {
+  display: block;
+  width: 100%;
+  font-size: 28rpx;
+  color: #e34d59;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* 题目容器 */
+.question-item {
+  display: block;
+  width: 100%;
+  margin-bottom: 40rpx;
+  text-align: left;
+}
+
+/* 强制题号独占一行 */
+.q-index {
+  display: block;
+  width: 100%;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+  color: #333;
+}
+
+/* 强制题目内容独占一行 */
+.q-content {
+  display: block;
+  width: 100%;
+  font-size: 32rpx;
+  line-height: 1.6;
+  margin-bottom: 16rpx;
+  color: #111;
+  word-break: break-all;
+}
+
+/* 图片容器 */
+.q-image-box {
+  display: block;
+  width: 100%;
+  margin-bottom: 20rpx;
+}
+.q-img {
+  width: 100%; 
+  border-radius: 12rpx; 
+}
+
+/* 解析排版 */
+.q-analysis {
+  display: block;
+  width: 100%;
+  padding: 20rpx;
+  background: #f9f9f9;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  color: #555;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+/* 分割线 */
+.q-divider {
+  display: block;
+  width: 100%;
+  height: 1rpx;
+  background: #eee;
+  margin-top: 40rpx;
+}
+
+/* 裁剪线 */
+.page-cut {
+  display: block;
+  width: 100%;
+  text-align: center;
+  color: #ccc;
+  font-size: 24rpx;
+  letter-spacing: 4rpx;
+}
