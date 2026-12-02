@@ -298,3 +298,27 @@
   font-size: 32rpx;
   font-weight: bold;
 }
+.active-review {
+  background: #ff5722 !important; /* 醒目的橙红色 */
+  color: white !important;
+  font-weight: bold;
+}
+.review-btn {
+  font-size: 26rpx;
+  color: #fff;
+  background: #2ba471;
+  padding: 8rpx 20rpx;
+  border-radius: 8rpx;
+}
+
+.start-review-btn {
+  background: linear-gradient(135deg, #ff7e5f, #feb47b);
+  color: white;
+  text-align: center;
+  padding: 24rpx;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 30rpx;
+  box-shadow: 0 8rpx 16rpx rgba(255, 126, 95, 0.3);
+}

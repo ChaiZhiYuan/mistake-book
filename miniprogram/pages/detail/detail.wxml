@@ -29,6 +29,8 @@
 
   <!-- ================= 筛选区域 ================= -->
   <view class="filter-bar">
+    <!-- 今日复习按钮 -->
+    <text class="filter-btn {{currentFilter === 'review' ? 'active-review' : ''}}" bindtap="changeFilter" data-filter="review">🔔 今日复习</text>
     <text class="filter-btn {{currentFilter === 'all' ? 'active' : ''}}" bindtap="changeFilter" data-filter="all">全部</text>
     <text class="filter-btn {{currentFilter === 'unmastered' ? 'active' : ''}}" bindtap="changeFilter" data-filter="unmastered">未掌握</text>
     <text class="filter-btn {{currentFilter === 'mastered' ? 'active' : ''}}" bindtap="changeFilter" data-filter="mastered">已掌握</text>
@@ -76,6 +78,11 @@
     <view class="report-arrow">></view>
   </view>
 
+    <!-- 只有切到今日复习时，才显示这个沉浸式复习按钮 -->
+    <view class="start-review-btn" wx:if="{{currentFilter === 'review' && displayList.length > 0}}" bindtap="goToReviewMode">
+    🚀 开始专注刷题（共 {{displayList.length}} 题）
+  </view>
+
   <!-- ================= 错题列表区域 ================= -->
   <view class="mistake-list">
     <view class="card" wx:for="{{displayList}}" wx:key="_id">
@@ -94,10 +101,17 @@
         状态：{{item.status == 0 ? '未掌握' : '已掌握'}}
       </text>
       
+      <!-- 👇 这里就是你刚才要替换的按钮区 👇 -->
       <view class="action-btns">
         <text class="analysis-btn" bindtap="showAnalysis" data-id="{{item._id}}" data-content="{{item.content}}" data-analysis="{{item.analysis}}">💡 查看解析</text>
+        
+        <!-- 只有在“今日复习”模式下，才显示复习打卡按钮 -->
+        <text wx:if="{{currentFilter === 'review'}}" class="review-btn" bindtap="markAsReviewed" data-id="{{item._id}}" data-count="{{item.reviewCount}}">✅ 记住了</text>
+        
         <text class="delete-btn" bindtap="deleteMistake" data-id="{{item._id}}" wx:if="{{role === 'teacher'}}">删除</text>
       </view>
+      <!-- 👆 替换结束 👆 -->
+
     </view>
   </view>
 </view>

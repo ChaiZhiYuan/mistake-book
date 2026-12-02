@@ -195,7 +195,9 @@ Page({
         imageUrl: fileID,
         tags: tags,
         status: 0,
-        createTime: db.serverDate()
+        createTime: db.serverDate(),
+        // 👇 新增：把下一次复习日期设为“明天”（格式：YYYY-MM-DD）
+        nextReviewDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]
       }
     }).then(res => {
       wx.hideLoading();
@@ -259,6 +261,20 @@ Page({
     const statusFilter = this.data.currentFilter;
     const subjectFilter = this.data.currentSubjectFilter;
     const tagFilter = this.data.currentTagFilter;
+
+    // 👇 新增：如果是“今日复习”模式
+    if (statusFilter === 'review') {
+      const today = new Date().toISOString().split('T')[0];
+      // 筛选条件：状态是未掌握，且（没有设定日期 或 设定的复习日期 <= 今天）
+      list = list.filter(m => 
+        m.status == 0 && 
+        (!m.nextReviewDate || m.nextReviewDate <= today)
+      );
+    } else {
+      // 正常的状态筛选
+      if (statusFilter === 'unmastered') list = list.filter(m => m.status == 0); 
+      if (statusFilter === 'mastered') list = list.filter(m => m.status == 1); 
+    }
 
     if (statusFilter === 'unmastered') list = list.filter(m => m.status == 0); 
     if (statusFilter === 'mastered') list = list.filter(m => m.status == 1); 
@@ -375,4 +391,46 @@ Page({
       url: '/pages/report/report'
     });
   },
+
+    // 复习打卡
+    markAsReviewed(e) {
+      const id = e.currentTarget.dataset.id;
+      const reviewCount = e.currentTarget.dataset.count || 0;
+      
+      // 根据复习次数，决定下次出现的时间（天数）
+      // 0次：3天后  |  1次：7天后  |  2次：15天后  |  3次以上：直接标记已掌握
+      let daysToAdd = 3;
+      let isMastered = false;
+      
+      if (reviewCount === 0) {
+        daysToAdd = 3;
+      } else if (reviewCount === 1) {
+        daysToAdd = 7;
+      } else if (reviewCount >= 2) {
+        isMastered = true; // 第三次复习记住了，直接毕业
+      }
+  
+      const nextDate = new Date(Date.now() + daysToAdd * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  
+      // 更新数据库
+      db.collection('mistakes').doc(id).update({
+        data: {
+          reviewCount: reviewCount + 1, // 增加复习次数
+          nextReviewDate: isMastered ? "" : nextDate, // 如果毕业了就不设日期了
+          status: isMastered ? 1 : 0 // 如果毕业了，状态变更为已掌握
+        }
+      }).then(() => {
+        wx.showToast({ title: '打卡成功，已安排下次复习', icon: 'none' });
+        this.loadMistakes(); // 刷新列表
+      })
+    },
+
+    goToReviewMode() {
+      const app = getApp();
+      // 把当前页面的复习队列存到全局
+      app.globalData.reviewList = this.data.displayList;
+      wx.navigateTo({
+        url: '/pages/review/review'
+      });
+    },
 })
