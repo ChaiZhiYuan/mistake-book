@@ -21,6 +21,14 @@
         <text class="stat-item">总错题：{{item.totalMistakes || 0}}</text>
         <text class="stat-item text-red">未掌握：{{item.unmastered || 0}}</text>
       </view>
+
+      <!-- 新增：掌握率进度条 -->
+      <view class="progress-container" wx:if="{{item.totalMistakes > 0}}">
+        <view class="progress-bar">
+          <view class="progress-inner" style="width: {{item.masteryRate}}%;"></view>
+        </view>
+        <text class="progress-text">掌握率 {{item.masteryRate}}%</text>
+      </view>
       
       <text class="tips">点击进入错题本 ></text>
       

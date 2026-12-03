@@ -36,37 +36,37 @@ Page({
   },
 
   loadStudents() {
-    // 1. 查所有学生
     db.collection('students').get().then(res => {
       let students = res.data;
       
-      // 2. 查所有错题
       db.collection('mistakes').get().then(mistakeRes => {
         const allMistakes = mistakeRes.data;
         
-        // 3. 组合数据
         students = students.map(student => {
-          // 找出属于这个学生的错题
           const studentMistakes = allMistakes.filter(m => m.studentId === student._id);
-          // 计算未掌握的数量 (注意这里用 == 而不是 ===，防止类型不匹配)
+          const total = studentMistakes.length;
           const unmastered = studentMistakes.filter(m => m.status == 0).length;
+          const mastered = total - unmastered;
           
+          // 计算掌握率百分比 (防止除以 0 报错)
+          const rate = total === 0 ? 0 : Math.round((mastered / total) * 100);
+
           return {
             ...student,
-            totalMistakes: studentMistakes.length,
-            unmastered: unmastered
+            totalMistakes: total,
+            unmastered: unmastered,
+            mastered: mastered,
+            masteryRate: rate // 新增：掌握率百分比
           }
         });
 
-        // 4. 渲染到页面
         this.setData({ studentsList: students });
+        wx.stopPullDownRefresh(); // 停止下拉刷新动画
       }).catch(err => {
         console.error("获取错题失败：", err);
-        // 就算错题查失败，也要把学生显示出来
         this.setData({ studentsList: students });
+        wx.stopPullDownRefresh();
       })
-    }).catch(err => {
-      console.error("获取学生失败：", err);
     })
   },
 
@@ -127,5 +127,9 @@ Page({
           }
         }
       })
+    },
+
+    onPullDownRefresh() {
+      this.loadStudents();
     },
 })

@@ -1,7 +1,8 @@
 {
-  "usingComponents": {
-    "t-button": "tdesign-miniprogram/button/button",
-    "t-popup": "tdesign-miniprogram/popup/popup"
-  },
-  "navigationBarTitleText": "错题详情"
+    "navigationBarTitleText": "错题详情",
+    "enablePullDownRefresh": true,
+    "usingComponents": {
+      "t-button": "tdesign-miniprogram/button/button",
+      "t-popup": "tdesign-miniprogram/popup/popup"
+    }
 }

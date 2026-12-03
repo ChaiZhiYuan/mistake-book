@@ -1,5 +1,7 @@
 {
-  "navigationBarTitleText": "基础能力",
+  "navigationBarTitleText": "我的学生",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
   "usingComponents": {
     "cloud-tip-modal": "/components/cloudTipModal/index"
   }

@@ -83,6 +83,13 @@
     🚀 开始专注刷题（共 {{displayList.length}} 题）
   </view>
 
+  <!-- 空状态：当没查到时显示 -->
+  <view class="empty-state" wx:if="{{displayList.length === 0}}">
+    <text class="empty-icon">🍃</text>
+    <text class="empty-text">这里空空如也~</text>
+    <text class="empty-sub">没有符合条件的错题，去添加一道吧！</text>
+  </view>
+
   <!-- ================= 错题列表区域 ================= -->
   <view class="mistake-list">
     <view class="card" wx:for="{{displayList}}" wx:key="_id">
@@ -134,6 +141,24 @@
         <t-button theme="primary" bindtap="generateAnalysis" loading="{{isGenerating}}">
           {{isGenerating ? 'AI 正在思考中...' : '✨ 让 AI 生成解析'}}
         </t-button>
+      </view>
+            <!-- 👇👇👇 新增：变式题区域 👇👇👇 -->
+            <view class="variation-section">
+        <view class="divider"></view>
+        
+        <block wx:if="{{currentVariations}}">
+          <view class="variation-header">
+            <text class="variation-title">🎲 AI 变式题</text>
+          </view>
+          <text class="variation-text">{{currentVariations}}</text>
+        </block>
+        
+        <view wx:else class="generate-variation-btn">
+          <!-- 换成自定义的按钮 -->
+          <view class="var-btn {{isGeneratingVar ? 'loading' : ''}}" bindtap="generateVariations">
+            {{isGeneratingVar ? '⏳ AI 老师正在出题中...' : '🎲 举一反三：生成变式题'}}
+          </view>
+        </view>
       </view>
     </scroll-view>
   </view>

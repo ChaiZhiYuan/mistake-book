@@ -31,7 +31,10 @@ Page({
     currentAnalysis: "",
     currentMistakeId: "",
     currentContent: "",
-    isGenerating: false
+    isGenerating: false,
+
+    currentVariations: "", // 存放变式题结果
+    isGeneratingVar: false // 变式题加载状态
   },
 
   onLoad(options) {
@@ -322,7 +325,8 @@ Page({
       showPopup: true,
       currentMistakeId: id,
       currentContent: content,
-      currentAnalysis: analysis || ""
+      currentAnalysis: analysis || "",
+      currentVariations: "" // 👈 每次打开清空变式题
     });
   },
 
@@ -345,7 +349,9 @@ Page({
 
     wx.cloud.callFunction({
       name: 'getAnalysis',
-      data: { text: this.data.currentContent }
+      data: { text: this.data.currentContent,
+              grade: this.data.studentGrade
+            }
     }).then(res => {
       wx.hideLoading();
       this.setData({ isGenerating: false });
@@ -432,5 +438,41 @@ Page({
       wx.navigateTo({
         url: '/pages/review/review'
       });
+    },
+
+    onPullDownRefresh() {
+      this.loadMistakes();
+      wx.stopPullDownRefresh();
+    },
+
+    //调用生成变式题的方法
+    generateVariations() {
+      if (!this.data.currentContent) {
+        wx.showToast({ title: '没有原题内容', icon: 'none' });
+        return;
+      }
+      
+      this.setData({ isGeneratingVar: true });
+      wx.showLoading({ title: '老师正在出题...', mask: true });
+  
+      wx.cloud.callFunction({
+        name: 'getVariations',
+        data: { text: this.data.currentContent }
+      }).then(res => {
+        wx.hideLoading();
+        this.setData({ isGeneratingVar: false });
+        
+        if (res.result.error) {
+          wx.showToast({ title: '生成失败', icon: 'error' });
+          return;
+        }
+  
+        this.setData({ currentVariations: res.result.variations });
+        wx.showToast({ title: '出题成功', icon: 'success' });
+      }).catch(err => {
+        wx.hideLoading();
+        this.setData({ isGeneratingVar: false });
+        wx.showToast({ title: '网络异常', icon: 'none' });
+      })
     },
 })

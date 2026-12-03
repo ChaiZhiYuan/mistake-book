@@ -86,3 +86,31 @@
   font-size: 24rpx;
   color: #e34d59;
 }
+
+/* 进度条样式 */
+.progress-container {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
+.progress-bar {
+  flex: 1;
+  height: 12rpx;
+  background: #e5e5e5;
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+.progress-inner {
+  height: 100%;
+  background: linear-gradient(90deg, #2ba471, #46d890); /* 漂亮的绿色渐变 */
+  border-radius: 6rpx;
+  transition: width 0.5s ease;
+}
+.progress-text {
+  font-size: 22rpx;
+  color: #2ba471;
+  font-weight: bold;
+  width: 110rpx;
+  text-align: right;
+}
