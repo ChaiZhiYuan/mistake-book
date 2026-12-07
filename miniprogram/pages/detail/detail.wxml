@@ -68,6 +68,16 @@
     >{{item}}</view>
   </scroll-view>
 
+  <!-- 数据大屏入口 -->
+<view class="report-banner" style="background:#f0f8ff;" bindtap="goToDashboard">
+  <view class="report-icon">📊</view>
+  <view class="report-text">
+    <text class="report-title">查看学情数据大屏</text>
+    <text class="report-desc">各学科占比与掌握情况分析</text>
+  </view>
+  <view class="report-arrow">></view>
+</view>
+
   <!-- ================= 生成复习卷卡片（仅老师可见，放列表上方） ================= -->
   <view class="report-banner" wx:if="{{role === 'teacher'}}" bindtap="goToReport">
     <view class="report-icon">📄</view>

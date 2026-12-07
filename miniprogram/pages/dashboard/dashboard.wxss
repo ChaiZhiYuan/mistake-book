@@ -1,0 +1,83 @@
+/* pages/dashboard/dashboard.wxss */
+/* 页面背景 */
+.dashboard-container {
+  min-height: 100vh;
+  background: #f5f7fa;
+  padding: 30rpx;
+  box-sizing: border-box;
+}
+
+/* 顶部标题区 */
+.header {
+  margin-bottom: 40rpx;
+  text-align: center;
+}
+.title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+.subtitle {
+  font-size: 26rpx;
+  color: #888;
+}
+
+/* 图表卡片通用样式（毛玻璃/阴影质感） */
+.chart-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.04);
+}
+
+/* 卡片内小标题 */
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #0052d9;
+  margin-bottom: 20rpx;
+  padding-left: 16rpx;
+  border-left: 8rpx solid #0052d9; /* 左边加个蓝色竖条，显得很专业 */
+}
+
+/* 🚨 极其重要：ECharts 必须有固定的高度，否则画不出来 */
+.ec-container {
+  width: 100%;
+  height: 500rpx; 
+}
+
+/* AI 卡片特别样式 */
+.ai-card {
+  background: linear-gradient(to bottom right, #f0f6ff, #ffffff);
+  border: 1rpx solid #cce0ff;
+}
+.ai-content {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+}
+.ai-loading {
+  font-size: 26rpx;
+  color: #888;
+  text-align: center;
+  padding: 20rpx 0;
+}
+
+/* 薄弱标签样式 */
+.weak-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+.weak-tag {
+  background: #ffeded;
+  color: #e34d59;
+  padding: 8rpx 24rpx;
+  border-radius: 30rpx;
+  font-size: 26rpx;
+  font-weight: bold;
+  border: 1rpx solid #ffc9c9;
+}

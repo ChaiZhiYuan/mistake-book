@@ -1,0 +1,43 @@
+<view class="dashboard-container">
+  <!-- 顶部标题 -->
+  <view class="header">
+    <text class="title">{{studentName}} 的知识图谱</text>
+    <text class="subtitle">数据见证每一次进步</text>
+  </view>
+
+  <!-- 1. 顶部：AI 班主任点评 -->
+  <view class="chart-card ai-card">
+    <view class="card-title">🤖 AI 班主任寄语</view>
+    <view class="ai-loading" wx:if="{{isLoadingAdvice}}">
+      <text>正在深度分析学情...</text>
+    </view>
+    <view class="ai-content" wx:else>
+      <text user-select>{{advice}}</text>
+    </view>
+  </view>
+
+  <!-- 2. 中间：薄弱知识点红黑榜 -->
+  <view class="chart-card" wx:if="{{weakTags.length > 0}}">
+    <view class="card-title">🔥 重点预警 (薄弱知识点)</view>
+    <view class="weak-tags">
+      <view class="weak-tag" wx:for="{{weakTags}}" wx:key="*this">
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 下部：图表 -->
+  <view class="chart-card">
+    <view class="card-title">📊 各学科错题占比</view>
+    <view class="ec-container">
+      <ec-canvas id="pie-chart" canvas-id="pie-canvas" ec="{{ ecPie }}"></ec-canvas>
+    </view>
+  </view>
+
+  <view class="chart-card">
+    <view class="card-title">🎯 错题掌握情况</view>
+    <view class="ec-container">
+      <ec-canvas id="bar-chart" canvas-id="bar-canvas" ec="{{ ecBar }}"></ec-canvas>
+    </view>
+  </view>
+</view>

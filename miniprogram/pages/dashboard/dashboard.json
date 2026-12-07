@@ -1,0 +1,6 @@
+  {
+    "navigationBarTitleText": "学情数据大屏",
+    "usingComponents": {
+      "ec-canvas": "../../components/ec-canvas/ec-canvas"
+    }
+  }

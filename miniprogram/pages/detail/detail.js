@@ -475,4 +475,10 @@ Page({
         wx.showToast({ title: '网络异常', icon: 'none' });
       })
     },
+
+    goToDashboard() {
+      wx.navigateTo({
+        url: `/pages/dashboard/dashboard?id=${this.data.studentId}&name=${this.data.studentName}`
+      });
+    }
 })

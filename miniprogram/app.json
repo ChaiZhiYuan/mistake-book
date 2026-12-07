@@ -4,7 +4,8 @@
     "pages/example/index",
     "pages/detail/detail",
     "pages/report/report",
-    "pages/review/review"
+    "pages/review/review",
+    "pages/dashboard/dashboard"
   ],
   "window": {
     "backgroundColor": "#F6F6F6",
